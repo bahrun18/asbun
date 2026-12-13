@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3b1d7a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Asbun — Tabungan, To-Do & Focus</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark">
+  <div class="app-shell" id="appShell">
+    <!-- Subtle Wall Texture Background (assets/bg.avif) -->
+    <div class="wall-bg-layer"></div>
+
+    <!-- Horizontal Swipeable Viewport -->
+    <main class="viewport" id="viewport">
+      <div class="slides-track" id="slidesTrack">
+        
+        <!-- ==================== MENU 1: TABUNGAN (CLEAN OVO STYLE) ==================== -->
+        <section class="slide ovo-slide" data-index="0" aria-label="Tabungan">
+          <div class="ovo-layout">
+            <div class="ovo-hero">
+              <div class="ovo-brand-row">
+                <span class="ovo-wordmark">ASBUN</span>
+                <button class="ovo-eye-btn" id="toggleBalanceBtn" aria-label="Sembunyikan Saldo">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="ovo-balance-area">
+                <span class="ovo-cash-label">Asbun Cash</span>
+                <div class="ovo-amount-row">
+                  <span class="ovo-rp">Rp</span>
+                  <h1 class="ovo-amount" id="balanceDisplay">0</h1>
+                </div>
+              </div>
+            </div>
+
+            <div class="ovo-body">
+              <div class="ovo-action-card">
+                <button class="ovo-act-btn" id="openDepositBtn">
+                  <svg class="ovo-line-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="12" y1="8.5" x2="12" y2="15.5"></line>
+                    <line x1="8.5" y1="12" x2="15.5" y2="12"></line>
+                  </svg>
+                  <span>Tambahkan</span>
+                </button>
+
+                <div class="ovo-act-divider"></div>
+
+                <button class="ovo-act-btn" id="openWithdrawBtn">
+                  <svg class="ovo-line-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="8.5" y1="12" x2="15.5" y2="12"></line>
+                  </svg>
+                  <span>Kurangi</span>
+                </button>
+              </div>
+
+              <div class="tx-drawer" id="txDrawer">
+                <div class="tx-drawer-header">
+                  <h3 id="txDrawerTitle">Tambahkan Saldo</h3>
+                  <button class="close-drawer" id="closeTxDrawer">&times;</button>
+                </div>
+                <div class="quick-chips">
+                  <button type="button" class="chip" data-amt="10000">+10rb</button>
+                  <button type="button" class="chip" data-amt="25000">+25rb</button>
+                  <button type="button" class="chip" data-amt="50000">+50rb</button>
+                  <button type="button" class="chip" data-amt="100000">+100rb</button>
+                </div>
+                <input type="number" id="txAmountInput" placeholder="Masukkan nominal (Rp)..." inputmode="numeric" />
+                <input type="text" id="txNoteInput" placeholder="Keterangan (misal: Uang saku, Jajan)..." />
+                <button class="primary-btn ovo-btn" id="submitTxBtn">Simpan</button>
+              </div>
+
+              <div class="section-head">
+                <h2>Riwayat</h2>
+                <span class="badge-count" id="txCountBadge">0</span>
+              </div>
+              <div class="tx-list" id="txList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MENU 2: TO-DO LIST (ZARCHIVER FULL INTERACTION) ==================== -->
+        <section class="slide zarchiver-slide" data-index="1" aria-label="To-Do List">
+          <div class="za-container">
+            <!-- Normal Header with Top-Right Filter Icon -->
+            <div class="za-header" id="zaHeaderNormal">
+              <div class="za-path-info">
+                <span class="za-folder-title" id="zaCurrentTitle">asbun_notes</span>
+                <span class="za-path-sub" id="zaPathBreadcrumb">/storage/asbun/notes</span>
+              </div>
+              <div class="za-header-right">
+                <button class="za-top-icon-btn" id="zaFilterToggleBtn" title="Tampilan & Urutkan">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                    <line x1="4" y1="6" x2="20" y2="6"></line>
+                    <line x1="7" y1="12" x2="17" y2="12"></line>
+                    <line x1="10" y1="18" x2="14" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Selection Mode Header -->
+            <div class="za-header za-select-bar hidden" id="zaSelectionBar">
+              <div class="za-sel-left">
+                <button class="za-bar-icon-btn" id="zaCancelSelectBtn" title="Batal Seleksi">&times;</button>
+                <span class="za-sel-count" id="zaSelectedCount">1 dipilih</span>
+              </div>
+              <div class="za-sel-actions">
+                <button class="za-bar-icon-btn" id="zaSelectAllBtn" title="Pilih Semua">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <polyline points="9 11 12 14 22 4"></polyline>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                </button>
+                <!-- Selesai button (visible when selecting tasks inside a folder) -->
+                <button class="za-bar-icon-btn success hidden" id="zaCompleteSelectedBtn" title="Tandai Selesai">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+                <!-- Rename button (strictly hidden when > 1 item selected) -->
+                <button class="za-bar-icon-btn" id="zaRenameSelectedBtn" title="Ganti Nama">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+                <button class="za-bar-icon-btn danger" id="zaDeleteSelectedBtn" title="Hapus Terpilih">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- ZArchiver Top-Right View & Sort Popover -->
+            <div class="za-filter-popover hidden" id="zaFilterPopover">
+              <div class="za-pop-section">
+                <span class="za-pop-label">Tampilan (View)</span>
+                <div class="za-pop-grid">
+                  <button class="za-pop-opt active" data-view="list">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="8" y1="6" x2="21" y2="6"></line>
+                      <line x1="8" y1="12" x2="21" y2="12"></line>
+                      <line x1="8" y1="18" x2="21" y2="18"></line>
+                      <rect x="3" y="4" width="2" height="4"></rect>
+                      <rect x="3" y="10" width="2" height="4"></rect>
+                      <rect x="3" y="16" width="2" height="4"></rect>
+                    </svg>
+                    <span>List</span>
+                  </button>
+                  <button class="za-pop-opt" data-view="grid">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="14" width="7" height="7"></rect>
+                      <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Grid</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="za-pop-section">
+                <span class="za-pop-label">Urutkan (Sort)</span>
+                <div class="za-pop-grid three">
+                  <button class="za-pop-opt active" data-sort="newest">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Terbaru</span>
+                  </button>
+                  <button class="za-pop-opt" data-sort="name">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 17l4-10 4 10"></path>
+                      <line x1="5" y1="14" x2="11" y2="14"></line>
+                      <path d="M15 7h5l-5 10h5"></path>
+                    </svg>
+                    <span>Nama A-Z</span>
+                  </button>
+                  <button class="za-pop-opt" data-sort="status">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="9 11 12 14 22 4"></polyline>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span>Status</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZArchiver Directory List / Grid -->
+            <div class="za-list" id="zaFileList"></div>
+
+            <!-- Purple Speed-Dial Floating Action Button -->
+            <div class="za-speed-dial" id="zaSpeedDial">
+              <div class="dial-item" style="--delay: 0.04s">
+                <span class="dial-label">Folder</span>
+                <button class="dial-circle folder-opt" id="dialAddFolderBtn" aria-label="Tambah Folder">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    <line x1="12" y1="11" x2="12" y2="17"></line>
+                    <line x1="9" y1="14" x2="15" y2="14"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="dial-item" style="--delay: 0.09s">
+                <span class="dial-label">Note To-Do</span>
+                <button class="dial-circle note-opt" id="dialAddNoteBtn" aria-label="Tambah Note To-Do">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                    <line x1="12" y1="12" x2="12" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <button class="za-fab" id="zaFabBtn" aria-label="Menu Tambah">
+                <svg class="fab-plus-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MENU 3 (TENGAH): CLEAN ASYMMETRIC WALL NOTEPAD ==================== -->
+        <section class="slide" data-index="2" aria-label="Dashboard">
+          <div class="slide-inner dashboard-wall">
+            <div class="organic-wall">
+              <article class="sticky-note note-amber pos-1" data-jump="0">
+                <div class="pin purple-pin"></div>
+                <div class="note-paper-head">
+                  <span>💰 Tabungan</span>
+                  <small>Buka →</small>
+                </div>
+                <div class="handwriting-body ruled-paper">
+                  <p class="hw-big" id="dashBalanceText">Rp 0</p>
+                  <p class="hw-line" id="dashLastTxText">Belum ada transaksi</p>
+                </div>
+              </article>
+
+              <article class="sticky-note note-mint pos-2" data-jump="3">
+                <div class="tape-strip"></div>
+                <div class="note-paper-head">
+                  <span>⏱️ Fokus</span>
+                  <small>Timer</small>
+                </div>
+                <div class="handwriting-body ruled-paper">
+                  <p class="hw-big" id="dashFocusMinutes">0 Mnt</p>
+                  <p class="hw-line" id="dashFocusStatus">Siap mulai sesi!</p>
+                </div>
+              </article>
+
+              <article class="sticky-note note-sky pos-3" data-jump="1">
+                <div class="pin purple-pin"></div>
+                <div class="note-paper-head">
+                  <span>📌 Belum Dikerjakan</span>
+                  <small id="dashPendingCount">0 tugas</small>
+                </div>
+                <div class="handwriting-body ruled-paper">
+                  <ul class="hw-list" id="dashPendingList">
+                    <li>Semua tugas beres! 🎉</li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="sticky-note note-rose pos-4">
+                <div class="tape-strip tape-left"></div>
+                <div class="tape-strip tape-right"></div>
+                <div class="note-paper-head">
+                  <span>✍️ Coretan Dinding</span>
+                  <small>Auto-save</small>
+                </div>
+                <textarea class="hw-textarea ruled-paper" id="quickMemoInput" spellcheck="false" placeholder="Tulis pengingat tulisan tangan di sini..."></textarea>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MENU 4: POMODORO / FOCUS MODE ==================== -->
+        <section class="slide" data-index="3" aria-label="Focus Mode">
+          <div class="slide-inner">
+            <div class="focus-card">
+              <div class="focus-mode-pills">
+                <button class="mode-pill active" data-mins="25">Fokus 25m</button>
+                <button class="mode-pill" data-mins="15">Singkat 15m</button>
+                <button class="mode-pill" data-mins="5">Rehat 5m</button>
+              </div>
+
+              <div class="timer-ring-wrap">
+                <svg class="timer-svg" viewBox="0 0 220 220">
+                  <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+                  <circle class="ring-progress" id="timerRingProgress" cx="110" cy="110" r="96"></circle>
+                </svg>
+                <div class="timer-center-text">
+                  <span class="timer-status-tag" id="timerStateLabel">SIAP FOKUS</span>
+                  <div class="timer-digits" id="timerDisplay">25:00</div>
+                  <span class="timer-session-sub" id="totalFocusToday">Total hari ini: 0 mnt</span>
+                </div>
+              </div>
+
+              <div class="custom-time-control">
+                <button class="step-btn" id="decreaseMinBtn">-5 mnt</button>
+                <span class="custom-time-label">Atur Durasi</span>
+                <button class="step-btn" id="increaseMinBtn">+5 mnt</button>
+              </div>
+
+              <div class="focus-controls">
+                <button class="ctrl-btn primary" id="playPauseBtn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span id="playPauseText">Mulai</span>
+                </button>
+                <button class="ctrl-btn stop" id="stopTimerBtn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                  </svg>
+                  <span>Stop</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MENU 5: PENGATURAN ==================== -->
+        <section class="slide" data-index="4" aria-label="Pengaturan">
+          <div class="slide-inner">
+            <div class="settings-card">
+              <h3>Tampilan & Tema</h3>
+              <div class="setting-row">
+                <div>
+                  <strong>Mode Gelap (Dark Mode)</strong>
+                  <span>Atur tema terang atau gelap Asbun</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="darkModeToggle" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Target Tabungan (Rp)</strong>
+                  <span>Simpan nominal target impianmu</span>
+                </div>
+                <input type="number" id="goalSettingInput" class="setting-input" value="5000000" />
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3>Backup & Data</h3>
+              <div class="settings-actions">
+                <button class="secondary-btn" id="exportDataBtn">Export JSON</button>
+                <button class="danger-btn" id="resetAllBtn">Reset Awal</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- UNIFORM EQUAL-SIZE BOTTOM NAVIGATION BAR (WITH SAFE AREA PADDING FOR PHONE NAV BAR) -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Menu Utama">
+      <button class="nav-item" data-index="0" aria-label="Tabungan">
+        <div class="nav-pill">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+        </div>
+        <span class="nav-label">Tabungan</span>
+      </button>
+
+      <button class="nav-item" data-index="1" aria-label="To-Do">
+        <div class="nav-pill">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            <polyline points="9 14 11 16 15 12"></polyline>
+          </svg>
+        </div>
+        <span class="nav-label">To-Do</span>
+      </button>
+
+      <button class="nav-item active" data-index="2" aria-label="Dashboard">
+        <div class="nav-pill">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <span class="nav-label">Dashboard</span>
+      </button>
+
+      <button class="nav-item" data-index="3" aria-label="Fokus">
+        <div class="nav-pill">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <polyline points="12 9 12 13 15 15"></polyline>
+            <line x1="9" y1="2" x2="15" y2="2"></line>
+          </svg>
+        </div>
+        <span class="nav-label">Fokus</span>
+      </button>
+
+      <button class="nav-item" data-index="4" aria-label="Setelan">
+        <div class="nav-pill">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <span class="nav-label">Setelan</span>
+      </button>
+    </nav>
+
+    <!-- ZArchiver Hold Bottom Context Sheet -->
+    <div class="za-sheet-backdrop hidden" id="zaContextBackdrop">
+      <div class="za-context-sheet" id="zaContextSheet">
+        <div class="za-sheet-header">
+          <span id="zaSheetTitle">Item</span>
+        </div>
+        <!-- Selesai / Batal Selesai Option (Shown when holding a task item) -->
+        <button class="za-sheet-btn success hidden" id="ctxToggleDoneBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="ctxToggleDoneLabel">Tandai Selesai</span>
+        </button>
+        <button class="za-sheet-btn" id="ctxSelectBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span>Pilih / Seleksi</span>
+        </button>
+        <button class="za-sheet-btn" id="ctxRenameBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Ganti Nama (Rename)</span>
+        </button>
+        <button class="za-sheet-btn danger" id="ctxDeleteBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Hapus</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ZArchiver Centered Create / Rename Dialog Modal -->
+    <div class="za-modal-backdrop hidden" id="zaModalBackdrop">
+      <div class="za-dialog">
+        <h3 class="za-dialog-title" id="zaDialogTitle">Buat Folder Baru</h3>
+        <label class="za-dialog-label" id="zaDialogLabel">Nama folder:</label>
+        <input type="text" class="za-dialog-input" id="zaDialogInput" placeholder="Ketik nama..." />
+        <div class="za-dialog-actions">
+          <button class="za-dialog-btn cancel" id="zaDialogCancelBtn">BATAL</button>
+          <button class="za-dialog-btn ok" id="zaDialogOkBtn">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">Tersimpan!</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
